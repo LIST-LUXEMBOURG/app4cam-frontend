@@ -8,6 +8,10 @@
 # https://hub.docker.com/r/library/node/tags/
 image: node:24-alpine
 
+default:
+  tags:
+    - leo
+
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -21,8 +25,6 @@ stages:
 
 test:
   stage: test
-  tags:
-    - oceb
   before_script:
     - apk update
     - apk add git
@@ -46,16 +48,12 @@ test:
 sast:
   stage: analyse
   when: manual
-  tags:
-    - oceb
 
 include:
   - template: Security/SAST.gitlab-ci.yml
 
 build:
   stage: build
-  tags:
-    - oceb
   before_script:
     - corepack enable
     - corepack prepare pnpm@latest-11 --activate
@@ -81,8 +79,6 @@ build:
 
 .deploy:
   stage: deploy
-  tags:
-    - oceb
   environment:
     name: $DEPLOY_NAME
     url: http://$DEPLOY_HOST
